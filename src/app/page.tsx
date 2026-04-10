@@ -30,6 +30,7 @@ import {
   Home,
   BookOpen
 } from 'lucide-react';
+import Link from "next/link";
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('home');
@@ -172,7 +173,7 @@ const App = () => {
               <div className="bg-blue-600 p-2 rounded-lg text-white">
                 <Swords size={24} />
               </div>
-              <span className="text-xl font-bold tracking-tight text-slate-800">BADMINTON<span className="text-blue-600">HUB</span></span>
+              <span className="text-xl font-bold tracking-tight text-slate-800">BADMINTON<span className="text-blue-600"></span></span>
             </div>
 
             {/* Desktop Menu */}
@@ -183,12 +184,18 @@ const App = () => {
               >
                 Trang chủ
               </button>
-              <button
-                  onClick={() => setActiveTab('home')}
-                  className={`font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
+              <Link
+                  href="/services"
+                  className="font-semibold text-slate-500 hover:text-blue-500"
               >
                 Sản phẩm & dịch vụ
-              </button>
+              </Link>
+              {/*<button*/}
+              {/*    onClick={() => setActiveTab('home')}*/}
+              {/*    className={`font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}*/}
+              {/*>*/}
+              {/*  Sản phẩm & dịch vụ*/}
+              {/*</button>*/}
               <button
                   onClick={() => setActiveTab('quiz')}
                   className={`font-semibold transition-colors ${activeTab === 'quiz' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
