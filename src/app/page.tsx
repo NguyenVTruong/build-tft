@@ -1,34 +1,25 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, {useState} from 'react';
 import {
-  ChevronRight,
-  RotateCcw,
-  Phone,
-  MessageCircle,
-  Info,
-  Shield,
-  Zap,
-  Target,
-  CheckCircle2,
-  User,
-  UserCircle,
-  Users,
-  Swords,
-  ShieldCheck,
-  BicepsFlexed,
-  Activity,
-  Sparkles,
-  Flame,
-  Wind,
-  Trophy,
-  GraduationCap,
-  CalendarDays,
-  Gauge,
-  Menu,
-  X,
-  Home,
-  BookOpen
+    BookOpen,
+    CheckCircle2,
+    ChevronRight,
+    Home,
+    Info,
+    Menu,
+    MessageCircle,
+    Phone,
+    RotateCcw,
+    Shield,
+    ShieldCheck,
+    Swords,
+    Target,
+    Trophy,
+    User,
+    UserCircle,
+    X,
+    Zap
 } from 'lucide-react';
 
 const App = () => {
@@ -187,7 +178,7 @@ const App = () => {
                   onClick={() => setActiveTab('home')}
                   className={`font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
               >
-                Sản phẩm & dịch vụ
+                Sản phẩm & Dịch vụ
               </button>
               <button
                   onClick={() => setActiveTab('quiz')}
