@@ -76,26 +76,39 @@ const CHAMPIONS_S17  = [
     { id: 47, name: "Kai'Sa", cost: 3, traits: ["Hắc Tinh", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_kaisa_square.tft_set17.webp" },
     { id: 48, name: "Illaoi", cost: 3, traits: ["Siêu Thú", "Tiên Phong", "Du Mục"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_illaoi_square.tft_set17.webp" },
     { id: 49, name: "Bel'Veth", cost: 2, traits: ["Tộc Thượng Cổ", "Thách Đấu", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_belveth_square.tft_set17.webp" },
-    { id: 50, name: "Rek'Sai", cost: 1, traits: ["Tộc Thượng Cổ", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_reksai_square.tft_set17.webp" }
+    { id: 50, name: "Rek'Sai", cost: 1, traits: ["Tộc Thượng Cổ", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_reksai_square.tft_set17.webp" },
+    { id: 51, name: "Xayah", cost: 4, traits: ["Chiêm Tinh", "Bắn Tỉa"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_xayah_square.tft_set17.webp" },
+    { id: 52, name: "Mordekaiser", cost: 2, traits: ["Hắc Tinh", "Dẫn Truyền", "Tiên Phong"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_mordekaiser_square.tft_set17.webp" },
+    { id: 53, name: "Meepsie", cost: 2, traits: ["Tinh Linh Chuông", "Du Mục", "Viễn Chinh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_meepsie_square.tft_set17.webp" },
+    { id: 54, name: "Lissandra", cost: 1, traits: ["Hắc Tinh", "Du Mục", "Nhân Bản"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_lissandra_square.tft_set17.webp" },
+    { id: 55, name: "Milio", cost: 2, traits: ["Thời Không", "Định Mệnh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_milio_square.tft_set17.webp" },
 
+    { id: 56, name: "Jax", cost: 2, traits: ["Chiêm Tinh", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_jax_square.tft_set17.webp" },
+    { id: 57, name: "Gragas", cost: 2, traits: ["Siêu Linh", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_gragas_square.tft_set17.webp" },
+    { id: 58, name: "Maokai", cost: 3, traits: ["N.O.V.A.", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_maokai_square.tft_set17.webp" },
+    { id: 59, name: "Aatrox", cost: 1, traits: ["N.O.V.A.", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_aatrox_square.tft_set17.webp" },
+    { id: 60, name: "Rammus", cost: 4, traits: ["Tinh Linh Chuông", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_rammus_square.tft_set17.webp" },
+
+    { id: 61, name: "Gnar", cost: 2, traits: ["Tinh Linh Chuông", "Bắn Tỉa"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_gnar_square.tft_set17.webp" },
+    { id: 62, name: "Aurora", cost: 3, traits: ["Siêu Thú", "Viễn Chinh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_aurora_square.tft_set17.webp" }
 ];
 
 // Danh sách trang bị phổ biến
 const TFT_ITEMS = [
     { id: 'giap mau warmog', name: 'Giáp Máu Warmog', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
-                                                src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_warmogsarmor.tft_set13.webp'
-                                                alt="" width="48" height="48"/> },
+                                                                 src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_warmogsarmor.tft_set13.webp'
+                                                                 alt="" width="48" height="48"/> },
     { id: 'vmct', name: 'Vương Miện Chiến Thuật', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
-                                                 src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_forceofnature.tft_set13.webp'
-                                                 alt="" width="48" height="48"/> },
+                                                             src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_forceofnature.tft_set13.webp'
+                                                             alt="" width="48" height="48"/> },
     { id: 'bramble', name: 'Găng Bảo Thạch', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
-                                                  src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_jeweledgauntlet.tft_set13.webp'
-                                                  alt="" width="48" height="48"/> }
+                                                        src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_jeweledgauntlet.tft_set13.webp'
+                                                        alt="" width="48" height="48"/> }
 ];
 
 const MAX_TEAM_SIZE = 10;
 
-function Sparkles({ size, className }) {
+function Sparkles({ size, className }: { size?: number; className?: string }) {
     return <Star size={size} className={className} />;
 }
 
@@ -359,7 +372,7 @@ export default function App() {
                                     <div className="w-full aspect-square rounded-xl overflow-hidden mb-2 relative">
                                         <img src={champ.img} alt={champ.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                         <div className="absolute top-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[8px] font-black text-yellow-500">
-                                            {champ.cost}G
+                                            {champ.cost}V
                                         </div>
                                     </div>
                                     <span className="text-[10px] font-black uppercase text-slate-400 line-clamp-1">{champ.name}</span>
@@ -382,7 +395,7 @@ export default function App() {
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-slate-400">Vàng TB:</span>
-                                <span className="font-black text-yellow-500">{stats.avgCost} G</span>
+                                <span className="font-black text-yellow-500">{stats.avgCost} V</span>
                             </div>
                             <div className="pt-4 border-t border-indigo-900/10">
                                 <p className="text-[10px] text-slate-500 italic">Mẹo: Chọn những tướng có cùng tộc hệ để kích hoạt sức mạnh ẩn!</p>
@@ -393,10 +406,10 @@ export default function App() {
             </main>
 
             <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(79, 70, 229, 0.2); border-radius: 10px; }
-      `}</style>
+                .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+                .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(79, 70, 229, 0.2); border-radius: 10px; }
+            `}</style>
         </div>
     );
 }
