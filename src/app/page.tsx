@@ -120,7 +120,7 @@ export default function App() {
     const [selectedChampId, setSelectedChampId] = useState(null);
 
     // Thêm tướng vào đội hình
-    const addToTeam = (champ) => {
+    const addToTeam = (champ: any) => {
         if (team.length < MAX_TEAM_SIZE) {
             setTeam([...team, {
                 ...champ,
@@ -131,13 +131,13 @@ export default function App() {
     };
 
     // Xóa tướng khỏi đội hình
-    const removeFromTeam = (instanceId) => {
+    const removeFromTeam = (instanceId: any) => {
         setTeam(team.filter(c => c.instanceId !== instanceId));
         if (selectedChampId === instanceId) setSelectedChampId(null);
     };
 
     // Quản lý trang bị cho tướng
-    const addItemToChamp = (instanceId, item) => {
+    const addItemToChamp = (instanceId: any, item: any) => {
         setTeam(team.map(c => {
             if (c.instanceId === instanceId && c.items.length < 3) {
                 return { ...c, items: [...c.items, item] };
@@ -146,7 +146,7 @@ export default function App() {
         }));
     };
 
-    const removeItemFromChamp = (instanceId, itemIdx) => {
+    const removeItemFromChamp = (instanceId: any, itemIdx: any) => {
         setTeam(team.map(c => {
             if (c.instanceId === instanceId) {
                 const newItems = [...c.items];
