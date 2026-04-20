@@ -1,503 +1,402 @@
 "use client";
-
-import React, {useState} from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-    BookOpen,
-    CheckCircle2,
-    ChevronRight,
-    Home,
-    Info,
-    Menu,
-    MessageCircle,
-    Phone,
-    RotateCcw,
-    Shield,
-    ShieldCheck,
-    Swords,
-    Target,
-    Trophy,
-    User,
-    UserCircle,
+    Search,
+    Trash2,
+    Save,
+    Plus,
     X,
-    Zap
+    Users,
+    TrendingUp,
+    Zap,
+    Star,
+    LayoutGrid,
+    Info,
+    Sword,
+    ShieldAlert,
+    Wand2
 } from 'lucide-react';
-import Link from "next/link";
 
-const App = () => {
-  const [activeTab, setActiveTab] = useState('home');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [userAnswers, setUserAnswers] = useState([]);
-  const [showResult, setShowResult] = useState(false);
+// Dữ liệu tướng Mùa 13: Into the Arcane
+const CHAMPIONS_S17  = [
+    { id: 1, name: "Rhaast", cost: 3, traits: ["Chuộc Tội"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_kayn_slay_square.tft_set17.webp" },
+    { id: 2, name: "Tahm Kench", cost: 4, traits: ["Tiên Tri", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_tahmkench_square.tft_set17.webp" },
+    { id: 3, name: "Graves", cost: 5, traits: ["Tối Tân"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_graves_square.tft_set17.webp" },
+    { id: 4, name: "Shen", cost: 5, traits: ["Chiến Lũy", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_shen_square.tft_set17.webp" },
+    { id: 5, name: "Vex", cost: 5, traits: ["U Sầu"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_vex_square.tft_set17.webp" },
+    { id: 6, name: "Aurelion Sol", cost: 4, traits: ["Máy Móc", "Dẫn Truyền"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_aurelionsol_square.tft_set17.webp" },
+    { id: 7, name: "Jhin", cost: 5, traits: ["Hắc Tinh", "Hủy Diệt", "Bắn Tỉa"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_jhin_square.tft_set17.webp" },
+    { id: 8, name: "Kindred", cost: 4, traits: ["N.O.V.A.", "Thách Đấu"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_kindred_square.tft_set17.webp" },
+    { id: 9, name: "Zed", cost: 5, traits: ["Thợ Săn Vũ Trụ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_zed_square.tft_set17.webp" },
+    { id: 10, name: "Blitzcrank", cost: 5, traits: ["Tiệc Tùng", "Hành Tinh", "Tiên Phong"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_blitzcrank_square.tft_set17.webp" },
 
-  const quizData = [
-    {
-      question: "Giới tính của bạn là gì?",
-      options: [
-        { text: "Nam giới", value: "male", icon: <User className="w-6 h-6 text-blue-500" /> },
-        { text: "Nữ giới", value: "female", icon: <UserCircle className="w-6 h-6 text-pink-500" /> }
-      ]
-    },
-    {
-      question: "Bạn chơi cầu lông được bao lâu rồi?",
-      options: [
-        { text: "Dưới 1 năm", value: "power" },
-        { text: "Từ 1 - 3 năm", value: "speed" },
-        { text: "Trên 3 năm", value: "easy" }
-      ]
-    },
-    {
-      question: "Lối chơi của bạn là gì?",
-      options: [
-        { text: "Tấn công mạnh mẽ", value: "attack", icon: <Zap className="w-6 h-6" /> },
-        { text: "Phòng thủ phản tạt", value: "defend", icon: <Shield className="w-6 h-6" /> },
-        { text: "Công thủ linh hoạt", value: "balanced", icon: <Target className="w-6 h-6" /> }
-      ]
-    },
+    { id: 11, name: "Talon", cost: 1, traits: ["Chiêm Tinh", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_talon_square.tft_set17.webp" },
+    { id: 12, name: "Gwen", cost: 2, traits: ["Hành Tinh", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_gwen_square.tft_set17.webp" },
+    { id: 13, name: "Veigar", cost: 1, traits: ["Tinh Linh Chuông", "Nhân Bản"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_veigar_square.tft_set17.webp" },
+    { id: 14, name: "Poppy", cost: 1, traits: ["Tinh Linh Chuông", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_poppy_square.tft_set17.webp" },
+    { id: 15, name: "Jinx", cost: 2, traits: ["Siêu Thú", "Thách Đấu"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_jinx_square.tft_set17.webp" },
 
-    {
-      question: "Lực cổ tay của bạn như thế nào?",
-      options: [
-        { text: "Rất khỏe (Lâu năm)", value: "strong" },
-        { text: "Trung bình (Phong trào)", value: "medium" },
-        { text: "Yếu / Mới chơi", value: "beginner" }
-      ]
-    },
-    {
-      question: "Thương hiệu yêu thích của bạn là gì?",
-      options: [
-        { text: "Yonex", value: "power" },
-        { text: "Lining", value: "speed" },
-        { text: "Victor", value: "speed" },
-        { text: "Mizuno", value: "speed" },
-        { text: "Khác", value: "speed" },
-      ]
-    },
-    {
-      question: "Bạn ưu tiên điều gì khi chọn 1 cây vợt?",
-      options: [
-        { text: "Thông số vợt", value: "power" },
-        { text: "Thương hiệu vợt", value: "speed" },
-        { text: "Giá thành hợp lý", value: "easy" }
-      ]
-    },
-    {
-      question: "Mức giá mong muốn của bạn?",
-      options: [
-        { text: "Dưới 1 triệu", value: "power" },
-        { text: "Từ 1 đến 3 triệu", value: "speed" },
-        { text: "Từ 3 đến 5 triệu", value: "easy" },
-        { text: "Trên 5 triệu", value: "easy" }
-      ]
-    }
-  ];
+    { id: 16, name: "Cho'Gath", cost: 1, traits: ["Hắc Tinh", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_chogath_square.tft_set17.webp" },
+    { id: 17, name: "Ezreal", cost: 1, traits: ["Thời Không", "Bắn Tỉa"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_ezreal_square.tft_set17.webp" },
+    { id: 18, name: "Sona", cost: 5, traits: ["Chỉ Huy", "Siêu Linh", "Du Mục"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_sona_square.tft_set17.webp" },
+    { id: 19, name: "Nasus", cost: 1, traits: ["Hành Tinh", "Tiên Phong"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_nasus_square.tft_set17.webp" },
+    { id: 20, name: "Caitlyn", cost: 1, traits: ["N.O.V.A.", "Định Mệnh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_caitlyn_square.tft_set17.webp" },
 
-  const handleSelection = (value) => {
-    const updatedAnswers = [...userAnswers, value];
-    setUserAnswers(updatedAnswers);
+    { id: 21, name: "Bard", cost: 5, traits: ["Tinh Linh Chuông", "Dẫn Truyền"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_bard_square.tft_set17.webp" },
+    { id: 22, name: "Briar", cost: 1, traits: ["Siêu Thú", "Tộc Thượng Cổ", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_briar_square.tft_set17.webp" },
+    { id: 23, name: "Diana", cost: 3, traits: ["Thần Phán", "Thách Đấu"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_diana_square.tft_set17.webp" },
+    { id: 24, name: "Zoe", cost: 2, traits: ["Thần Phán", "Dẫn Truyền"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_zoe_square.tft_set17.webp" },
+    { id: 25, name: "Leona", cost: 1, traits: ["Thần Phán", "Tiên Phong"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_leona_square.tft_set17.webp" },
 
-    if (currentStep < quizData.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      setShowResult(true);
-    }
-  };
+    { id: 26, name: "Riven", cost: 4, traits: ["Thời Không", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_riven_square.tft_set17.webp" },
+    { id: 27, name: "Lulu", cost: 3, traits: ["Chiêm Tinh", "Nhân Bản"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_lulu_square.tft_set17.webp" },
+    { id: 28, name: "Twisted Fate", cost: 1, traits: ["Chiêm Tinh", "Định Mệnh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_twistedfate_square.tft_set17.webp" },
+    { id: 29, name: "Nami", cost: 4, traits: ["Hành Tinh", "Nhân Bản"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_nami_square.tft_set17.webp" },
+    { id: 30, name: "Ornn", cost: 3, traits: ["Hành Tinh", "Can Trường"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_ornn_square.tft_set17.webp" },
 
-  const resetQuiz = () => {
-    setCurrentStep(0);
-    setUserAnswers([]);
-    setShowResult(false);
-  };
+    { id: 31, name: "Samira", cost: 3, traits: ["Hành Tinh", "Bắn Tỉa"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_samira_square.tft_set17.webp" },
+    { id: 32, name: "Teemo", cost: 1, traits: ["Hành Tinh", "Du Mục"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_teemo_square.tft_set17.webp" },
+    { id: 33, name: "Master Yi", cost: 4, traits: ["Siêu Linh", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_masteryi_square.tft_set17.webp" },
+    { id: 34, name: "Karma", cost: 4, traits: ["Hắc Tinh", "Viễn Chinh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_karma_square.tft_set17.webp" },
+    { id: 35, name: "Corki", cost: 4, traits: ["Tinh Linh Chuông", "Định Mệnh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_corki_square.tft_set17.webp" },
 
-  const getRecommendation = () => {
-    const isFemale = userAnswers.includes('female');
-    const isBeginner = userAnswers.includes('beginner');
-    const isAttack = userAnswers.includes('attack') || userAnswers.includes('power');
-    const isDefend = userAnswers.includes('defend') || userAnswers.includes('speed');
+    { id: 36, name: "Fizz", cost: 3, traits: ["Tinh Linh Chuông", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_fizz_square.tft_set17.webp" },
+    { id: 37, name: "Fiora", cost: 5, traits: ["Song Đấu", "Siêu Thú", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_fiora_square.tft_set17.webp" },
+    { id: 38, name: "Akali", cost: 2, traits: ["N.O.V.A.", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_akali_square.tft_set17.webp" },
+    { id: 39, name: "Pyke", cost: 2, traits: ["Siêu Linh", "Viễn Chinh"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_pyke_square.tft_set17.webp" },
+    { id: 40, name: "Viktor", cost: 3, traits: ["Siêu Linh", "Dẫn Truyền"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_viktor_square.tft_set17.webp" },
 
-    if (isAttack) {
-      return {
-        title: isFemale ? "Vợt Công Sức Mạnh (Lady Power)" : "Vợt Thiên Công (Heavy Hitter)",
-        description: isFemale
-            ? "Dành cho các bạn nữ có lối chơi mạnh mẽ nhưng vẫn cần sự linh hoạt để không gây quá tải cho cổ tay."
-            : "Bạn là một tay vợt thiên về sức mạnh, thích những cú đập cầu cắm sân và dồn ép đối thủ.",
-        specs: [
-          isFemale ? "Trọng lượng: 4U (Vừa tay nữ)" : "Trọng lượng: 3U hoặc 4U",
-          "Điểm cân bằng: 295mm - 300mm (Nặng đầu)",
-          isBeginner ? "Độ cứng: Trung bình (Dễ tiếp cận)" : "Độ cứng: Cứng (Kiểm soát cao)",
-          "Khuyên dùng: Yonex Astrox 77 Pro, Lining Tectonic 7."
-        ]
-      };
-    } else if (isDefend) {
-      return {
-        title: isFemale ? "Vợt Thủ Linh Hoạt (Light Speed)" : "Vợt Thiên Thủ (Defense Wall)",
-        description: "Lối chơi phòng thủ phản tạt, ưu tiên tốc độ vung vợt và khả năng điều cầu chính xác.",
-        specs: [
-          isFemale ? "Trọng lượng: 5U hoặc F (Siêu nhẹ)" : "Trọng lượng: 4U hoặc 5U",
-          "Điểm cân bằng: 280mm - 285mm (Nhẹ đầu)",
-          "Độ cứng: Dẻo (Trợ lực tốt)",
-          "Khuyên dùng: Yonex Nanoflare 800, Lining Windstorm 72."
-        ]
-      };
-    } else {
-      return {
-        title: "Vợt Toàn Diện (Balanced Master)",
-        description: "Cân bằng giữa tấn công và phòng thủ, phù hợp cho mọi tình huống trên sân.",
-        specs: [
-          "Trọng lượng: 4U (Phổ thông)",
-          "Điểm cân bằng: 290mm (Cân bằng)",
-          "Độ cứng: Trung bình",
-          "Khuyên dùng: Yonex Arcsaber 11 Play/Pro, Victor DriveX."
-        ]
-      };
-    }
-  };
+    { id: 41, name: "Miss Fortune", cost: 3, traits: ["Xạ Thần"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_missfortune_square.tft_set17.webp" },
+    { id: 42, name: "Morgana", cost: 5, traits: ["Ác Nữ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_morgana_square.tft_set17.webp" },
+    { id: 43, name: "Pantheon", cost: 2, traits: ["Thời Không", "Đấu Sĩ", "Nhân Bản"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_pantheon_square.tft_set17.webp" },
+    { id: 44, name: "LeBlanc", cost: 4, traits: ["Thần Phán", "Du Mục"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_leblanc_square.tft_set17.webp" },
+    { id: 45, name: "Nunu & Willump", cost: 4, traits: ["Chiêm Tinh", "Tiên Phong"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_nunu_square.tft_set17.webp" },
 
-  const recommendation = showResult ? getRecommendation() : null;
+    { id: 46, name: "Urgot", cost: 3, traits: ["Máy Móc", "Đấu Sĩ", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_urgot_square.tft_set17.webp" },
+    { id: 47, name: "Kai'Sa", cost: 3, traits: ["Hắc Tinh", "Vô Pháp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_kaisa_square.tft_set17.webp" },
+    { id: 48, name: "Illaoi", cost: 3, traits: ["Siêu Thú", "Tiên Phong", "Du Mục"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_illaoi_square.tft_set17.webp" },
+    { id: 49, name: "Bel'Veth", cost: 2, traits: ["Tộc Thượng Cổ", "Thách Đấu", "Toán Cướp"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_belveth_square.tft_set17.webp" },
+    { id: 50, name: "Rek'Sai", cost: 1, traits: ["Tộc Thượng Cổ", "Đấu Sĩ"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_reksai_square.tft_set17.webp" }
 
-  return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans overflow-x-hidden pt-20">
-        {/* Navigation Bar */}
-        <nav className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md z-[100] border-b border-slate-200 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('home')}>
-              <div className="bg-blue-600 p-2 rounded-lg text-white">
-                <Swords size={24} />
-              </div>
-              <span className="text-xl font-bold tracking-tight text-slate-800">BADMINTON<span className="text-blue-600"></span></span>
-            </div>
+];
 
-            {/* Desktop Menu */}
-            <div className="hidden md:flex items-center gap-8">
-              <button
-                  onClick={() => setActiveTab('home')}
-                  className={`font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
-              >
-                Trang chủ
-              </button>
-              <Link
-                  href="/services"
-                  className="font-semibold text-slate-500 hover:text-blue-500"
-              >
-                Sản phẩm & dịch vụ
-              </Link>
-              {/*<button*/}
-              {/*    onClick={() => setActiveTab('home')}*/}
-              {/*    className={`font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}*/}
-              {/*>*/}
-              {/*  Sản phẩm & dịch vụ*/}
-              {/*</button>*/}
-              <button
-                  onClick={() => setActiveTab('quiz')}
-                  className={`font-semibold transition-colors ${activeTab === 'quiz' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
-              >
-                Tư vấn vợt
-              </button>
-              <button
-                  onClick={() => setActiveTab('knowledge')}
-                  className={`font-semibold transition-colors ${activeTab === 'knowledge' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}
-              >
-                Kiến thức
-              </button>
-              {/*<button*/}
-              {/*    onClick={() => setActiveTab('contact')}*/}
-              {/*    className={`font-semibold transition-colors ${activeTab === 'contact' ? 'text-blue-600' : 'text-slate-500 hover:text-blue-500'}`}*/}
-              {/*>*/}
-              {/*  Liên hệ*/}
-              {/*</button>*/}
-            </div>
+// Danh sách trang bị phổ biến
+const TFT_ITEMS = [
+    { id: 'giap mau warmog', name: 'Giáp Máu Warmog', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
+                                                src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_warmogsarmor.tft_set13.webp'
+                                                alt="" width="48" height="48"/> },
+    { id: 'vmct', name: 'Vương Miện Chiến Thuật', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
+                                                 src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_forceofnature.tft_set13.webp'
+                                                 alt="" width="48" height="48"/> },
+    { id: 'bramble', name: 'Găng Bảo Thạch', icon: <img decoding="async" className="aligncenter wp-image-3653 size-full"
+                                                  src='https://metatft.gg/wp-content/uploads/tft/16.8/items/tft_item_jeweledgauntlet.tft_set13.webp'
+                                                  alt="" width="48" height="48"/> }
+];
 
-            <div className="hidden md:block">
-              <button
-                  onClick={() => setActiveTab('quiz')}
-                  className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold hover:bg-blue-700 transition-all shadow-md active:scale-95"
-              >
-                Làm Quiz
-              </button>
-            </div>
+const MAX_TEAM_SIZE = 10;
 
-            {/* Mobile Menu Toggle */}
-            <button className="md:hidden p-2 text-slate-600" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
-          </div>
+function Sparkles({ size, className }) {
+    return <Star size={size} className={className} />;
+}
 
-          {/* Mobile Menu Drawer */}
-          {isMenuOpen && (
-              <div className="md:hidden bg-white border-b border-slate-200 py-6 px-4 flex flex-col gap-4 animate-in slide-in-from-top duration-300">
-                <button onClick={() => {setActiveTab('home'); setIsMenuOpen(false);}} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-700 font-bold text-left">
-                  <Home size={20} className="text-blue-600" /> Trang chủ
-                </button>
-                <button onClick={() => {setActiveTab('quiz'); setIsMenuOpen(false);}} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-700 font-bold text-left">
-                  <Zap size={20} className="text-orange-500" /> Tư vấn vợt
-                </button>
-                <button onClick={() => {setActiveTab('knowledge'); setIsMenuOpen(false);}} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-700 font-bold text-left">
-                  <BookOpen size={20} className="text-emerald-500" /> Kiến thức
-                </button>
-                <button onClick={() => {setActiveTab('contact'); setIsMenuOpen(false);}} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-700 font-bold text-left">
-                  <Phone size={20} className="text-red-500" /> Liên hệ
-                </button>
-              </div>
-          )}
-        </nav>
+export default function App() {
+    const [team, setTeam] = useState([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [costFilter, setCostFilter] = useState("all");
+    const [savedTeams, setSavedTeams] = useState([]);
+    const [selectedChampId, setSelectedChampId] = useState(null);
 
-        {/* Main Content Areas */}
-        {activeTab === 'home' && (
-            <div className="animate-in fade-in duration-500">
-              <header className="bg-gradient-to-br from-indigo-900 via-blue-800 to-blue-600 text-white py-24 md:py-32 px-4 relative">
-                <div className="max-w-4xl mx-auto text-center relative z-10">
-                  <h1 className="text-5xl md:text-7xl font-extrabold mb-8 tracking-tight leading-tight">
-                    Nâng Tầm <br/><span className="text-blue-300">Kỹ Năng Thi Đấu</span>
-                  </h1>
-                  <p className="text-xl md:text-2xl opacity-90 max-w-2xl mx-auto mb-12 leading-relaxed">
-                    Khám phá bí mật đằng sau những cú đập cầu uy lực và cách chọn trang thiết bị phù hợp nhất cho chính bạn.
-                  </p>
-                  <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-                    <button
-                        onClick={() => setActiveTab('quiz')}
-                        className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-white text-blue-800 px-10 py-5 rounded-full font-bold text-xl hover:bg-blue-50 transition-all shadow-xl hover:shadow-2xl active:scale-95"
-                    >
-                      Bắt đầu Tư vấn <ChevronRight size={20} />
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('knowledge')}
-                        className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/30 backdrop-blur-sm px-10 py-5 rounded-full font-bold text-xl hover:bg-white/20 transition-all"
-                    >
-                      Xem Kiến Thức
-                    </button>
-                  </div>
-                </div>
-              </header>
+    // Thêm tướng vào đội hình
+    const addToTeam = (champ) => {
+        if (team.length < MAX_TEAM_SIZE) {
+            setTeam([...team, {
+                ...champ,
+                instanceId: Math.random().toString(36).substr(2, 9),
+                items: []
+            }]);
+        }
+    };
 
-              <section className="py-24 px-4 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
-                <FeatureCard
-                    icon={<Zap className="text-yellow-500" />}
-                    title="Phân tích AI"
-                    desc="Thuật toán thông minh dựa trên dữ liệu hàng ngàn vận động viên."
-                />
-                <FeatureCard
-                    icon={<ShieldCheck className="text-green-500" />}
-                    title="Chính xác 99%"
-                    desc="Đưa ra gợi ý sát thực tế nhất với trình độ và lực cổ tay của bạn."
-                />
-                <FeatureCard
-                    icon={<Trophy className="text-amber-500" />}
-                    title="Sản phẩm Top đầu"
-                    desc="Chỉ gợi ý các dòng vợt từ Yonex, Lining, Victor danh tiếng nhất."
-                />
-              </section>
-            </div>
-        )}
+    // Xóa tướng khỏi đội hình
+    const removeFromTeam = (instanceId) => {
+        setTeam(team.filter(c => c.instanceId !== instanceId));
+        if (selectedChampId === instanceId) setSelectedChampId(null);
+    };
 
-        {activeTab === 'quiz' && (
-            <main id="quiz" className="max-w-4xl mx-auto py-12 px-4 animate-in slide-in-from-right-4 duration-500">
-              <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-blue-100 overflow-hidden border border-slate-100">
-                {!showResult ? (
-                    <div className="p-8 md:p-16">
-                      <div className="flex justify-between items-center mb-10">
-                  <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold tracking-wider uppercase">
-                    Bước {currentStep + 1} / {quizData.length}
-                  </span>
-                        <div className="flex gap-1">
-                          {quizData.map((_, idx) => (
-                              <div
-                                  key={idx}
-                                  className={`h-1.5 w-8 rounded-full transition-all ${idx <= currentStep ? 'bg-blue-600' : 'bg-slate-200'}`}
-                              />
-                          ))}
+    // Quản lý trang bị cho tướng
+    const addItemToChamp = (instanceId, item) => {
+        setTeam(team.map(c => {
+            if (c.instanceId === instanceId && c.items.length < 3) {
+                return { ...c, items: [...c.items, item] };
+            }
+            return c;
+        }));
+    };
+
+    const removeItemFromChamp = (instanceId, itemIdx) => {
+        setTeam(team.map(c => {
+            if (c.instanceId === instanceId) {
+                const newItems = [...c.items];
+                newItems.splice(itemIdx, 1);
+                return { ...c, items: newItems };
+            }
+            return c;
+        }));
+    };
+
+    // Tính toán Tộc Hệ
+    const activeSynergies = useMemo(() => {
+        const counts = {};
+        const uniqueNames = new Set();
+        team.forEach(champ => {
+            if (!uniqueNames.has(champ.name)) {
+                uniqueNames.add(champ.name);
+                champ.traits.forEach(trait => {
+                    counts[trait] = (counts[trait] || 0) + 1;
+                });
+            }
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    }, [team]);
+
+    const stats = useMemo(() => {
+        const totalCost = team.reduce((acc, curr) => acc + curr.cost, 0);
+        return {
+            count: team.length,
+            avgCost: team.length ? (totalCost / team.length).toFixed(1) : 0
+        };
+    }, [team]);
+
+    const filteredChampions = useMemo(() => {
+        return CHAMPIONS_S17.filter(c => {
+            const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                c.traits.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+            const matchesCost = costFilter === "all" || c.cost === parseInt(costFilter);
+            return matchesSearch && matchesCost;
+        });
+    }, [searchQuery, costFilter]);
+
+    const getCostColor = (cost) => {
+        const colors = { 1: 'border-slate-400', 2: 'border-green-500', 3: 'border-blue-500', 4: 'border-purple-500', 5: 'border-yellow-500' };
+        return colors[cost] || 'border-slate-500';
+    };
+
+    const selectedChamp = team.find(c => c.instanceId === selectedChampId);
+
+    return (
+        <div className="min-h-screen bg-[#050505] text-slate-100 font-sans">
+            <header className="sticky top-0 z-50 border-b border-indigo-900/30 bg-black/80 backdrop-blur-xl">
+                <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-gradient-to-tr from-indigo-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-[0_0_20px_rgba(79,70,229,0.4)]">
+                            <Zap className="text-white fill-current w-7 h-7" />
                         </div>
-                      </div>
-
-                      <h2 className="text-2xl md:text-3xl font-bold mb-10 text-slate-800">
-                        {quizData[currentStep].question}
-                      </h2>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {quizData[currentStep].options.map((opt, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => handleSelection(opt.value)}
-                                className="flex items-center justify-between p-6 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 transition-all text-left group animate-in slide-in-from-bottom-2 duration-300"
-                                style={{ animationDelay: `${idx * 100}ms` }}
-                            >
-                              <div className="flex items-center gap-4">
-                                {opt.icon && (
-                                    <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-white group-hover:scale-110 transition-all shadow-sm">
-                                      {opt.icon}
-                                    </div>
-                                )}
-                                <span className="text-lg font-semibold text-slate-700">{opt.text}</span>
-                              </div>
-                              <ChevronRight className="text-slate-300 group-hover:text-blue-500 transition-colors" />
-                            </button>
-                        ))}
-                      </div>
+                        <div>
+                            <h1 className="text-xl font-black tracking-tighter uppercase italic">TFT Mùa 17</h1>
+                            <p className="text-[10px] text-indigo-400 font-bold tracking-widest uppercase"></p>
+                        </div>
                     </div>
-                ) : (
-                    <div className="p-8 md:p-16">
-                      <div className="text-center mb-10">
-                        <div className="inline-flex p-4 rounded-full bg-green-100 text-green-600 mb-4">
-                          <CheckCircle2 size={40} />
-                        </div>
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900">Phân Tích Hoàn Tất!</h2>
-                      </div>
-
-                      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl p-8 md:p-10 mb-10">
-                        <h3 className="text-2xl font-bold text-blue-900 mb-4">{recommendation.title}</h3>
-                        <p className="text-slate-700 mb-8 italic border-l-4 border-blue-400 pl-4">{recommendation.description}</p>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {recommendation.specs.map((spec, i) => (
-                              <div key={i} className="flex items-start gap-3 bg-white/60 p-4 rounded-xl">
-                                <CheckCircle2 className="text-blue-600 shrink-0" size={18} />
-                                <span className="text-slate-700 font-medium">{spec}</span>
-                              </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-                        <button onClick={resetQuiz} className="flex items-center gap-2 text-slate-500 font-bold hover:text-blue-600 px-6 py-3">
-                          <RotateCcw size={18} /> Làm lại Quiz
+                    <div className="flex gap-4">
+                        <button onClick={() => setTeam([])} className="p-2 hover:bg-white/5 rounded-full text-slate-400 transition-all">
+                            <Trash2 size={20} />
                         </button>
-                        <a href="https://zalo.me/your-number" className="bg-blue-600 text-white px-10 py-4 rounded-2xl font-bold shadow-lg shadow-blue-200">
-                          Nhận báo giá ngay
-                        </a>
-                      </div>
+                        <button className="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl text-sm font-black uppercase tracking-widest shadow-lg shadow-indigo-600/20">
+                            Lưu đội hình
+                        </button>
                     </div>
-                )}
-              </div>
+                </div>
+            </header>
+
+            <main className="container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Cột trái: Tộc Hệ & Trang bị */}
+                <aside className="lg:col-span-3 space-y-6">
+                    <div className="bg-slate-900/20 rounded-3xl border border-indigo-900/20 p-6 backdrop-blur-sm shadow-xl">
+                        <h2 className="flex items-center gap-2 font-black text-xs uppercase tracking-widest mb-6 text-indigo-400">
+                            <Users size={16} /> Kích hoạt tộc hệ
+                        </h2>
+                        <div className="space-y-2">
+                            {activeSynergies.length > 0 ? (
+                                activeSynergies.map(([trait, count]) => (
+                                    <div key={trait} className="flex justify-between items-center p-3 rounded-2xl bg-indigo-950/20 border border-indigo-500/10">
+                                        <span className="text-xs font-bold">{trait}</span>
+                                        <span className="bg-indigo-600 text-[10px] px-2 py-1 rounded-lg font-black">{count}</span>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-slate-600 text-xs text-center italic py-4">Chưa có tộc hệ</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Panel Build Đồ */}
+                    {selectedChamp && (
+                        <div className="bg-slate-900/30 rounded-3xl border-2 border-indigo-500/50 p-6 backdrop-blur-md shadow-[0_0_30px_rgba(79,70,229,0.1)] animate-in fade-in slide-in-from-left-4 duration-300">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-black text-xs uppercase tracking-widest text-yellow-500">Trang bị: {selectedChamp.name}</h3>
+                                <button onClick={() => setSelectedChampId(null)}><X size={16} /></button>
+                            </div>
+                            <div className="flex justify-center gap-2 mb-6">
+                                {[0, 1, 2].map(idx => (
+                                    <div key={idx} className="w-12 h-12 bg-black/60 border border-indigo-900/40 rounded-xl flex items-center justify-center relative">
+                                        {selectedChamp.items[idx] ? (
+                                            <>
+                                                <div className={`w-full h-full ${selectedChamp.items[idx].color} rounded-xl flex items-center justify-center text-white`}>
+                                                    {selectedChamp.items[idx].icon}
+                                                </div>
+                                                <button
+                                                    onClick={() => removeItemFromChamp(selectedChamp.instanceId, idx)}
+                                                    className="absolute -top-1 -right-1 bg-red-500 rounded-full p-0.5"
+                                                >
+                                                    <X size={8} />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <Plus size={14} className="text-indigo-900/30" />
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                {TFT_ITEMS.map(item => (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => addItemToChamp(selectedChamp.instanceId, item)}
+                                        disabled={selectedChamp.items.length >= 3}
+                                        className={`p-2 rounded-xl border border-indigo-900/20 bg-indigo-950/20 hover:bg-indigo-500/20 transition-all flex flex-col items-center gap-1 ${selectedChamp.items.length >= 3 ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                    >
+                                        <div
+                                            className={`w-8 h-8 ${item.color} rounded-lg flex items-center justify-center text-white`}>
+                                            {item.icon}
+                                        </div>
+                                        <span
+                                            className="text-[8px] font-bold text-center leading-tight line-clamp-1">{item.name}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </aside>
+
+                {/* Cột giữa: Bàn cờ */}
+                <div className="lg:col-span-6 space-y-8">
+                    <div className="bg-indigo-950/10 rounded-[3.5rem] p-10 border border-indigo-500/10 shadow-2xl relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/hexellence.png')] opacity-5" />
+                        <div className="grid grid-cols-5 gap-4 relative z-10">
+                            {Array.from({ length: MAX_TEAM_SIZE }).map((_, i) => {
+                                const champ = team[i];
+                                return (
+                                    <div
+                                        key={i}
+                                        onClick={() => champ && setSelectedChampId(champ.instanceId)}
+                                        className={`aspect-square bg-black/40 border-2 border-dashed border-indigo-900/30 rounded-3xl flex items-center justify-center relative group transition-all cursor-pointer ${champ && selectedChampId === champ.instanceId ? 'border-indigo-400 bg-indigo-500/10 shadow-[0_0_15px_rgba(99,102,241,0.3)]' : 'hover:border-indigo-500/50'}`}
+                                    >
+                                        {champ ? (
+                                            <div className="w-full h-full relative p-1">
+                                                <img src={champ.img} alt={champ.name} className="w-full h-full object-cover rounded-2xl opacity-90" />
+                                                <div className={`absolute inset-0 border-2 rounded-2xl ${getCostColor(champ.cost)} pointer-events-none`} />
+
+                                                {/* Hiển thị item nhỏ chân tướng */}
+                                                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-0.5">
+                                                    {champ.items.map((item, idx) => (
+                                                        <div key={idx} className={`w-3 h-3 ${item.color} rounded-[2px] border border-black shadow-sm flex items-center justify-center text-[6px]`}>
+                                                            {item.icon}
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); removeFromTeam(champ.instanceId); }}
+                                                    className="absolute -top-1 -right-1 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-xl hover:bg-red-500 z-20"
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                                <div className="absolute bottom-0 inset-x-0 bg-black/80 text-[8px] py-1 text-center font-black uppercase rounded-b-2xl">
+                                                    {champ.name}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <Plus className="text-indigo-900/50 group-hover:text-indigo-500" />
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="text-center mt-6">
+                            <p className="text-indigo-400/40 text-[10px] font-bold uppercase tracking-[0.3em]">Nhấn vào tướng để chọn trang bị</p>
+                        </div>
+                    </div>
+
+                    {/* Selector */}
+                    <div className="bg-slate-900/30 rounded-[2.5rem] border border-indigo-900/20 flex flex-col h-[500px] shadow-2xl">
+                        <div className="p-6 border-b border-indigo-900/20 flex flex-col sm:flex-row gap-4">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500" size={20} />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Tìm kiếm..."
+                                    className="w-full bg-black/50 border border-indigo-900/40 rounded-2xl py-3 pl-12 pr-4 focus:ring-2 focus:ring-indigo-500 transition-all text-sm outline-none"
+                                />
+                            </div>
+                            <select
+                                value={costFilter}
+                                onChange={(e) => setCostFilter(e.target.value)}
+                                className="bg-black/50 border border-indigo-900/40 rounded-2xl px-6 py-3 text-xs font-black"
+                            >
+                                <option value="all">Tất cả giá</option>
+                                {[1,2,3,4,5].map(v => <option key={v} value={v}>{v} Vàng</option>)}
+                            </select>
+                        </div>
+
+                        <div className="p-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4 overflow-y-auto custom-scrollbar">
+                            {filteredChampions.map(champ => (
+                                <button
+                                    key={champ.id}
+                                    onClick={() => addToTeam(champ)}
+                                    className="group bg-black/40 border border-indigo-900/20 rounded-2xl p-2 hover:border-indigo-500 transition-all active:scale-95"
+                                >
+                                    <div className="w-full aspect-square rounded-xl overflow-hidden mb-2 relative">
+                                        <img src={champ.img} alt={champ.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                        <div className="absolute top-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[8px] font-black text-yellow-500">
+                                            {champ.cost}G
+                                        </div>
+                                    </div>
+                                    <span className="text-[10px] font-black uppercase text-slate-400 line-clamp-1">{champ.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Cột phải: Đã lưu */}
+                <aside className="lg:col-span-3">
+                    <div className="bg-slate-900/20 rounded-3xl border border-indigo-900/20 p-6 h-full shadow-xl">
+                        <h2 className="flex items-center gap-2 font-black text-xs uppercase tracking-widest mb-6 text-emerald-400">
+                            <TrendingUp size={16} /> Thông số đội hình
+                        </h2>
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center text-sm">
+                                <span className="text-slate-400">Số tướng:</span>
+                                <span className="font-black">{stats.count}/{MAX_TEAM_SIZE}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-sm">
+                                <span className="text-slate-400">Vàng TB:</span>
+                                <span className="font-black text-yellow-500">{stats.avgCost} G</span>
+                            </div>
+                            <div className="pt-4 border-t border-indigo-900/10">
+                                <p className="text-[10px] text-slate-500 italic">Mẹo: Chọn những tướng có cùng tộc hệ để kích hoạt sức mạnh ẩn!</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
             </main>
-        )}
 
-        {activeTab === 'knowledge' && (
-            <section className="bg-slate-50 py-12 px-4 animate-in slide-in-from-bottom-4 duration-500">
-              <div className="max-w-6xl mx-auto">
-                <div className="text-center mb-16">
-                  <h2 className="text-4xl font-bold mb-4">Cẩm Nang Thông Số</h2>
-                  <p className="text-slate-500 text-lg">Mọi thứ bạn cần biết để trở thành chuyên gia chọn vợt.</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                  <KnowledgeCard
-                      icon={<Zap className="text-blue-600" />}
-                      title="Trọng lượng (U)"
-                      content="Số U càng lớn, vợt càng nhẹ. 4U (80-84g) là tiêu chuẩn cho đa số người chơi phong trào. 3U dành cho người tay khỏe cần lực đầm."
-                      color="border-blue-500"
-                  />
-                  <KnowledgeCard
-                      icon={<Target className="text-emerald-600" />}
-                      title="Điểm cân bằng"
-                      content="Đo bằng mm từ cán. Vợt nặng đầu (>295mm) hỗ trợ tấn công, vợt nhẹ đầu (<285mm) hỗ trợ phòng thủ và phản tạt."
-                      color="border-emerald-500"
-                  />
-                  <KnowledgeCard
-                      icon={<Info className="text-amber-600" />}
-                      title="Độ cứng đũa"
-                      content="Đũa dẻo giúp trợ lực cho người mới chơi hoặc lực cổ tay trung bình. Đũa cứng dành cho vận động viên cần sự kiểm soát tuyệt đối."
-                      color="border-amber-500"
-                  />
-                </div>
-
-                <div className="bg-white p-10 rounded-[2.5rem] shadow-xl border border-slate-100">
-                  <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                    <BookOpen className="text-blue-600" /> Cách chọn mức căng vợt (Lbs)
-                  </h3>
-                  <div className="space-y-4 text-slate-600">
-                    <p>• <strong>Người mới chơi:</strong> 9kg - 10kg (19-22 Lbs). Dây dẻo hơn giúp trợ lực, dễ làm quen.</p>
-                    <p>• <strong>Người chơi phong trào:</strong> 10.5kg - 11.5kg (23-25 Lbs). Cân bằng giữa trợ lực và kiểm soát cầu.</p>
-                    <p>• <strong>Bán chuyên/Chuyên nghiệp:</strong> {' > '} 12kg (26+ Lbs). Đòi hỏi lực cổ tay cực tốt, cầu đi rất chính xác.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-        )}
-
-        {activeTab === 'contact' && (
-            <section className="py-24 px-4 max-w-4xl mx-auto animate-in fade-in zoom-in duration-500">
-              <div className="text-center mb-12">
-                <h2 className="text-4xl font-bold mb-4">Liên Hệ Tư Vấn</h2>
-                <p className="text-slate-500">Đội ngũ chuyên gia luôn sẵn sàng hỗ trợ bạn 24/7</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-white p-8 rounded-3xl shadow-lg border border-slate-100 flex flex-col items-center text-center group hover:bg-blue-600 transition-all duration-300">
-                  <Phone size={40} className="text-blue-600 mb-4 group-hover:text-white" />
-                  <h3 className="text-xl font-bold mb-2 group-hover:text-white">Hotline</h3>
-                  <p className="text-slate-500 group-hover:text-blue-100">0900 000 000</p>
-                </div>
-                <div className="bg-white p-8 rounded-3xl shadow-lg border border-slate-100 flex flex-col items-center text-center group hover:bg-blue-600 transition-all duration-300">
-                  <MessageCircle size={40} className="text-blue-600 mb-4 group-hover:text-white" />
-                  <h3 className="text-xl font-bold mb-2 group-hover:text-white">Zalo OA</h3>
-                  <p className="text-slate-500 group-hover:text-blue-100">Badminton Hub OA</p>
-                </div>
-              </div>
-            </section>
-        )}
-
-        {/* Floating Buttons */}
-        <div className="fixed bottom-8 right-8 flex flex-col gap-4 z-50">
-          <a href="tel:0900000000" className="bg-red-500 text-white p-4 rounded-full shadow-2xl hover:scale-110 active:scale-90 transition-all animate-bounce">
-            <Phone size={24} />
-          </a>
+            <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(79, 70, 229, 0.2); border-radius: 10px; }
+      `}</style>
         </div>
-
-        {/* Footer */}
-        <footer className="bg-slate-900 text-white pt-20 pb-10 px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-              <div className="md:col-span-2">
-                <h3 className="text-2xl font-bold mb-6">Badminton Master</h3>
-                <p className="text-slate-400 mb-8 max-w-sm">Giải pháp tư vấn chuyên nghiệp giúp bạn tìm thấy cây vợt định mệnh.</p>
-                <div className="flex gap-4">
-                  {/*<SocialIcon icon={<Facebook size={20} />} />*/}
-                  {/*<SocialIcon icon={<Youtube size={20} />} />*/}
-                  {/*<SocialIcon icon={<Instagram size={20} />} />*/}
-                </div>
-              </div>
-              <div>
-                <h4 className="font-bold mb-6 uppercase text-sm text-slate-500">Dịch vụ</h4>
-                <ul className="space-y-4 text-slate-400">
-                  <li><button onClick={() => setActiveTab('quiz')} className="hover:text-white text-left">Tư vấn vợt</button></li>
-                  <li><button onClick={() => setActiveTab('knowledge')} className="hover:text-white text-left">Kiến thức cầu lông</button></li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-bold mb-6 uppercase text-sm text-slate-500">Pháp lý</h4>
-                <ul className="space-y-4 text-slate-400">
-                  <li><a href="#" className="hover:text-white">Bảo mật</a></li>
-                  <li><a href="#" className="hover:text-white">Điều khoản</a></li>
-                </ul>
-              </div>
-            </div>
-            <div className="pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">
-              © 2024 Badminton Master Hub. All rights reserved.
-            </div>
-          </div>
-        </footer>
-      </div>
-  );
-};
-
-const FeatureCard = ({ icon, title, desc }) => (
-    <div className="bg-white p-8 rounded-3xl shadow-md border border-slate-100 hover:shadow-xl transition-all">
-      <div className="mb-4">{icon}</div>
-      <h3 className="text-xl font-bold mb-2 text-slate-800">{title}</h3>
-      <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
-    </div>
-);
-
-const KnowledgeCard = ({ icon, title, content, color }) => (
-    <div className={`bg-white p-8 rounded-3xl shadow-sm border-t-4 ${color} hover:shadow-xl transition-all duration-300`}>
-      <div className="mb-6 p-3 bg-slate-50 inline-block rounded-2xl">{icon}</div>
-      <h3 className="text-xl font-bold mb-3 text-slate-800">{title}</h3>
-      <p className="text-slate-600 leading-relaxed text-sm">{content}</p>
-    </div>
-);
-
-const SocialIcon = ({ icon }) => (
-    <a href="#" className="w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600 transition-all">
-      {icon}
-    </a>
-);
-
-export default App;
+    );
+}
