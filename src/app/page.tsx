@@ -17,6 +17,29 @@ import {
     Wand2
 } from 'lucide-react';
 
+type Champ = {
+    id: number;
+    name: string;
+    cost: number;
+    traits: string[];
+    img: string;
+}
+
+type TeamChamp = Champ & {
+    instanceId: string;
+    items: any[]; // hoặc Item[] nếu bạn có type Item
+};
+// type TeamChamp = {
+//     name: string;
+//     traits: string[];
+//     instanceId: string;
+//     items: any[];
+//     cost: Cost;
+//     img: string;
+// };
+
+type Cost = 1 | 2 | 3 | 4 | 5;
+
 // Dữ liệu tướng Mùa 13: Into the Arcane
 const CHAMPIONS_S17  = [
     { id: 1, name: "Rhaast", cost: 3, traits: ["Chuộc Tội"], img: "https://metatft.gg/wp-content/uploads/tft/16.8/champion/tft17_kayn_slay_square.tft_set17.webp" },
@@ -113,17 +136,18 @@ function Sparkles({ size, className }: { size?: number; className?: string }) {
 }
 
 export default function App() {
-    const [team, setTeam] = useState([]);
+    const [team, setTeam] = useState<TeamChamp[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [costFilter, setCostFilter] = useState("all");
     const [savedTeams, setSavedTeams] = useState([]);
-    const [selectedChampId, setSelectedChampId] = useState(null);
+    const [selectedChampId, setSelectedChampId] = useState<string | null>(null);
 
     // Thêm tướng vào đội hình
-    const addToTeam = (champ: any) => {
+    const addToTeam = (champ: Champ) => {
         if (team.length < MAX_TEAM_SIZE) {
             setTeam([...team, {
                 ...champ,
+                // eslint-disable-next-line react-hooks/purity
                 instanceId: Math.random().toString(36).substr(2, 9),
                 items: []
             }]);
@@ -131,13 +155,13 @@ export default function App() {
     };
 
     // Xóa tướng khỏi đội hình
-    const removeFromTeam = (instanceId: any) => {
+    const removeFromTeam = (instanceId: string) => {
         setTeam(team.filter(c => c.instanceId !== instanceId));
         if (selectedChampId === instanceId) setSelectedChampId(null);
     };
 
     // Quản lý trang bị cho tướng
-    const addItemToChamp = (instanceId: any, item: any) => {
+    const addItemToChamp = (instanceId: string, item: any) => {
         setTeam(team.map(c => {
             if (c.instanceId === instanceId && c.items.length < 3) {
                 return { ...c, items: [...c.items, item] };
@@ -146,7 +170,7 @@ export default function App() {
         }));
     };
 
-    const removeItemFromChamp = (instanceId: any, itemIdx: any) => {
+    const removeItemFromChamp = (instanceId: string, itemIdx: any) => {
         setTeam(team.map(c => {
             if (c.instanceId === instanceId) {
                 const newItems = [...c.items];
@@ -158,18 +182,23 @@ export default function App() {
     };
 
     // Tính toán Tộc Hệ
-    const activeSynergies = useMemo(() => {
-        const counts = {};
-        const uniqueNames = new Set();
-        team.forEach(champ => {
+    const activeSynergies: [string, number][] = useMemo(() => {
+        const uniqueNames = new Set<string>();
+        const counts: Record<string, number> = {};
+
+        team.forEach((champ: TeamChamp) => {
             if (!uniqueNames.has(champ.name)) {
                 uniqueNames.add(champ.name);
-                champ.traits.forEach(trait => {
+
+                champ.traits.forEach((trait: string) => {
                     counts[trait] = (counts[trait] || 0) + 1;
                 });
             }
         });
-        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+        return Object.entries(counts).sort(
+            (a: [string, number], b: [string, number]) => b[1] - a[1]
+        );
     }, [team]);
 
     const stats = useMemo(() => {
@@ -180,7 +209,7 @@ export default function App() {
         };
     }, [team]);
 
-    const filteredChampions = useMemo(() => {
+    const filteredChampions: Champ[] = useMemo(() => {
         return CHAMPIONS_S17.filter(c => {
             const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 c.traits.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -189,9 +218,16 @@ export default function App() {
         });
     }, [searchQuery, costFilter]);
 
-    const getCostColor = (cost) => {
-        const colors = { 1: 'border-slate-400', 2: 'border-green-500', 3: 'border-blue-500', 4: 'border-purple-500', 5: 'border-yellow-500' };
-        return colors[cost] || 'border-slate-500';
+    const getCostColor = (cost: Cost) => {
+        const colors: Record<Cost, string> = {
+            1: 'border-slate-400',
+            2: 'border-green-500',
+            3: 'border-blue-500',
+            4: 'border-purple-500',
+            5: 'border-yellow-500',
+        };
+
+        return colors[cost];
     };
 
     const selectedChamp = team.find(c => c.instanceId === selectedChampId);
@@ -278,7 +314,9 @@ export default function App() {
                                         className={`p-2 rounded-xl border border-indigo-900/20 bg-indigo-950/20 hover:bg-indigo-500/20 transition-all flex flex-col items-center gap-1 ${selectedChamp.items.length >= 3 ? 'opacity-30 cursor-not-allowed' : ''}`}
                                     >
                                         <div
-                                            className={`w-8 h-8 ${item.color} rounded-lg flex items-center justify-center text-white`}>
+                                            className={`w-8 h-8 rounded-lg flex items-center justify-center text-white`}>
+                                        {/*<div*/}
+                                        {/*    className={`w-8 h-8 ${item.color} rounded-lg flex items-center justify-center text-white`}>*/}
                                             {item.icon}
                                         </div>
                                         <span
@@ -300,13 +338,16 @@ export default function App() {
                                 return (
                                     <div
                                         key={i}
-                                        onClick={() => champ && setSelectedChampId(champ.instanceId)}
+                                        onClick={() => {
+                                            if (!champ) return;
+                                            setSelectedChampId(champ.instanceId);
+                                        }}
                                         className={`aspect-square bg-black/40 border-2 border-dashed border-indigo-900/30 rounded-3xl flex items-center justify-center relative group transition-all cursor-pointer ${champ && selectedChampId === champ.instanceId ? 'border-indigo-400 bg-indigo-500/10 shadow-[0_0_15px_rgba(99,102,241,0.3)]' : 'hover:border-indigo-500/50'}`}
                                     >
                                         {champ ? (
                                             <div className="w-full h-full relative p-1">
                                                 <img src={champ.img} alt={champ.name} className="w-full h-full object-cover rounded-2xl opacity-90" />
-                                                <div className={`absolute inset-0 border-2 rounded-2xl ${getCostColor(champ.cost)} pointer-events-none`} />
+                                                <div className={`absolute inset-0 border-2 rounded-2xl ${getCostColor(champ.cost as Cost)} pointer-events-none`} />
 
                                                 {/* Hiển thị item nhỏ chân tướng */}
                                                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-0.5">
@@ -318,7 +359,11 @@ export default function App() {
                                                 </div>
 
                                                 <button
-                                                    onClick={(e) => { e.stopPropagation(); removeFromTeam(champ.instanceId); }}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        if (!champ) return;
+                                                        removeFromTeam(champ.instanceId);
+                                                    }}
                                                     className="absolute -top-1 -right-1 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-xl hover:bg-red-500 z-20"
                                                 >
                                                     <X size={14} />
